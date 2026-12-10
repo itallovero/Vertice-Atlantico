@@ -63,6 +63,16 @@ test('nitro increases acceleration and consumes charge', () => {
   assert.ok(b.player.boosting);
 });
 
+test('a handbrake slide builds lateral slip and recharges nitro', () => {
+  const race = new Race({ mode: 'contra-relogio' });
+  simulate(race, 5.35, { throttle: true });
+  const before = race.player.boost;
+  simulate(race, 0.325, { throttle: true, steer: 1, drift: true });
+  assert.ok(race.player.drifting);
+  assert.ok(Math.abs(race.player.sideSpeed) > 4);
+  assert.ok(race.player.boost > before + 0.038);
+});
+
 test('wall confines the car and recovery centers it without adding race progress', () => {
   const race = new Race({ mode: 'contra-relogio' });
   simulate(race, 4.0);

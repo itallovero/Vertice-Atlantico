@@ -43,7 +43,10 @@ try {
     css = css.replaceAll(entry[0], `url(${await inlineAsset(resolve(dirname(cssPath), url))})`);
   }
   const icon = await inlineAsset(join(temp, favicon[1]));
-  html = html.replace(script[0], '').replace('</body>', () => `<script type="module">${javascript.replaceAll(/<\/script/gi, '<\\/script')}</script>\n</body>`);
+  const licenses = await Promise.all(['three-MIT.txt', 'inter-OFL.txt', 'barlow-condensed-OFL.txt']
+    .map(name => readFile(join(temp, 'licenses', name), 'utf8')));
+  const notices = `<script type="text/plain" id="third-party-licenses">\n${licenses.join('\n\n')}\n</script>`;
+  html = html.replace(script[0], '').replace('</body>', () => `<script type="module">${javascript.replaceAll(/<\/script/gi, '<\\/script')}</script>\n${notices}\n</body>`);
   html = html.replace(stylesheet[0], () => `<style>${css}</style>`).replace(favicon[0], `<link rel="icon" href="${icon}"`);
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, html);

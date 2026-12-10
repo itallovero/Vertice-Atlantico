@@ -66,11 +66,11 @@ export class Race {
     this.resetCooldown = 0.9;
   }
 
-  update(dt, input) {
+  update(dt, input = emptyInput()) {
     this.event = '';
     if (this.countdown > 0) {
       this.countdown = Math.max(0, this.countdown - dt);
-      this.player.steering = approach(this.player.steering, input.steer, 11, dt);
+      this.player.steering = approach(this.player.steering, input.steer ?? 0, 11, dt);
       return;
     }
     this.time += dt;
@@ -89,7 +89,7 @@ export class Race {
     p.offroad = offroad;
     let forward = p.vx * Math.sin(p.yaw) + p.vz * Math.cos(p.yaw);
     let lateral = -p.vx * Math.cos(p.yaw) + p.vz * Math.sin(p.yaw);
-    p.steering = approach(p.steering, input.steer, input.steer ? 8 : 12, dt);
+    p.steering = approach(p.steering, input.steer ?? 0, input.steer ? 8 : 12, dt);
     p.braking = Boolean(input.brake && forward > 1);
     p.drifting = Boolean(input.drift && forward > 9);
     p.boosting = input.boost && input.throttle && !offroad && forward > 6 && p.boost > 0.006;

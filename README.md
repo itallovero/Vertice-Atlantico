@@ -4,7 +4,7 @@
 
 Vértice Atlântico é um arcade de corrida 3D na Costa Brava, um circuito fictício de 1,53 km que acompanha falésias, passa pelo Farol do Cobre e desce da Serra Negra até a enseada. Escolha entre três carros com acertos diferentes, use o freio de mão nas curvas e guarde nitro para a saída.
 
-[**Jogar no GitHub Pages**](https://itallovero.github.io/codex-vero/) · [Código-fonte](https://github.com/itallovero/codex-vero)
+[**Jogar no GitHub Pages após a ativação**](https://itallovero.github.io/codex-vero/) · [Código-fonte](https://github.com/itallovero/codex-vero)
 
 ![Menu de Vértice Atlântico](docs/menu.webp)
 
@@ -50,6 +50,10 @@ Para verificar o fluxo no Chromium, instale o navegador com **npx playwright ins
 ## GitHub Pages
 
 O build de produção usa caminhos relativos e pode ser servido sob o caminho do repositório. Em **Settings → Pages → Build and deployment**, selecione **GitHub Actions**. O workflow [GitHub Pages](.github/workflows/pages.yml) testa, gera e publica a pasta de produção a cada push em **main** ou em uma execução manual.
+
+## Verificação
+
+Os testes de simulação, navegador, áudio e build estão descritos no [relatório de testes](docs/TESTES.md).
 
 ## Tecnologia e licenças
 
