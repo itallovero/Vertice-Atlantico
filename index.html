@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10161b">
+  <meta name="description" content="Vértice Atlântico. Um arcade 3D de corrida entre as falésias da Costa Brava.">
+  <link rel="icon" href="./art/vertice-icon.png" type="image/png">
+  <title>Vértice Atlântico — Arcade de corrida</title>
+</head>
+<body>
+  <canvas id="world" tabindex="-1" aria-label="Circuito de corrida tridimensional" hidden></canvas>
+
+  <main id="menu">
+    <div class="hero-art" aria-hidden="true"></div>
+    <div class="menu-veil" aria-hidden="true"></div>
+    <header class="topbar">
+      <button class="brand" data-action="home" aria-label="Menu principal">
+        <i class="monogram" aria-hidden="true"></i>
+        <span>VÉRTICE<span class="brand-secondary">ATLÂNTICO</span></span>
+      </button>
+      <nav aria-label="Menu principal">
+        <button class="nav-link selected" data-action="home" aria-current="page">Início</button>
+        <button class="nav-link" data-action="garage">Garagem</button>
+        <button class="nav-link" data-action="settings">Opções</button>
+      </nav>
+      <button id="sound-toggle" class="sound-button" data-action="sound" aria-pressed="false" aria-label="Silenciar áudio">
+        <i class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span id="sound-label">Áudio ligado</span>
+      </button>
+    </header>
+
+    <section class="hero" aria-labelledby="game-title">
+      <div class="hero-content">
+        <div class="eyebrow"><i></i> ARCADE DE CORRIDA</div>
+        <h1 id="game-title">VÉRTICE<span>ATLÂNTICO</span></h1>
+        <p>Falésias de um lado. Atlântico do outro.<br>Domine a Costa Brava.</p>
+        <div class="hero-actions">
+          <button class="button primary" data-action="start"><i class="triangle" aria-hidden="true"></i> Correr agora <span class="diagonal-arrow" aria-hidden="true"></span></button>
+          <button class="button outline" data-action="controls">Controles</button>
+        </div>
+        <div class="hero-key"><kbd>ENTER</kbd> <span>para largar</span></div>
+      </div>
+    </section>
+
+    <footer class="race-selector">
+      <section class="course-card" aria-label="Circuito selecionado">
+        <canvas id="menu-map" width="152" height="102" aria-hidden="true"></canvas>
+        <div>
+          <div class="micro accent">CIRCUITO 01</div>
+          <h2>Costa Brava</h2>
+          <div class="course-detail"><span id="course-length">1,3 km</span><b></b><span>Costa atlântica</span></div>
+        </div>
+      </section>
+      <section class="modes" aria-label="Modo de corrida">
+        <button class="mode selected" data-mode="grand-prix" aria-pressed="true">
+          <span class="mode-icon checkered" aria-hidden="true"></span>
+          <span><strong>Grande Prêmio</strong><small>3 voltas · 6 pilotos</small></span>
+        </button>
+        <button class="mode" data-mode="contra-relogio" aria-pressed="false">
+          <span class="mode-icon stopwatch" aria-hidden="true"></span>
+          <span><strong>Contra o Relógio</strong><small id="time-trial-record">1 volta · recorde pessoal</small></span>
+        </button>
+      </section>
+      <button class="selected-car" data-action="garage" aria-label="Selecionar carro na garagem">
+        <i id="selected-car-color" aria-hidden="true"></i>
+        <span><span class="micro">NA GARAGEM</span><strong id="selected-car-name">VTR-08 Turbina</strong></span>
+        <span class="car-link diagonal-arrow" aria-hidden="true"></span>
+      </button>
+    </footer>
+
+    <section id="garage" aria-labelledby="garage-title" hidden>
+      <div class="eyebrow"><i></i> SELECIONE SEU CARRO</div>
+      <h2 id="garage-title">Garagem</h2>
+      <div class="garage-car">
+        <span class="micro accent" id="car-type"></span>
+        <h3 id="car-model"></h3>
+        <div id="car-name" class="micro"></div>
+        <dl class="car-stats">
+          <div><dt>Velocidade</dt><dd><meter id="stat-speed" min="0" max="100"></meter></dd></div>
+          <div><dt>Aceleração</dt><dd><meter id="stat-power" min="0" max="100"></meter></dd></div>
+          <div><dt>Aderência</dt><dd><meter id="stat-grip" min="0" max="100"></meter></dd></div>
+        </dl>
+        <div class="garage-switch">
+          <button class="arrow-button" data-action="prev-car" aria-label="Carro anterior">←</button>
+          <span id="car-index" class="micro"></span>
+          <button class="arrow-button" data-action="next-car" aria-label="Próximo carro">→</button>
+        </div>
+        <button class="button primary" data-action="start"><i class="triangle" aria-hidden="true"></i> Correr agora <span class="diagonal-arrow" aria-hidden="true"></span></button>
+      </div>
+    </section>
+  </main>
+
+  <section id="hud" aria-label="Painel da corrida" hidden>
+    <div class="hud-corner hud-left">
+      <div class="hud-grid">
+        <div id="position-block" class="hud-data"><span>POSIÇÃO</span><strong id="position">6<small>/ 6</small></strong></div>
+        <div class="hud-data"><span>VOLTA</span><strong id="lap">1<small>/ 3</small></strong></div>
+      </div>
+      <ol id="standings" class="standings" aria-label="Classificação atual"></ol>
+    </div>
+    <div class="hud-corner hud-top-right">
+      <div class="clock">
+        <div class="micro">TEMPO DE CORRIDA</div>
+        <strong id="clock">00:00.000</strong>
+        <span id="best-lap"></span>
+      </div>
+      <button class="pause-button" data-action="pause" aria-label="Pausar corrida"><b></b><b></b></button>
+    </div>
+    <div class="hud-bottom-left">
+      <div class="mini-map"><canvas id="race-map" width="264" height="232" aria-label="Minimapa e posições dos pilotos"></canvas></div>
+      <div class="micro"><i></i><span id="sector-name">Costa Brava</span></div>
+    </div>
+    <div class="instrument">
+      <div class="speed-dial">
+        <div class="speed-arc"></div>
+        <div class="speed-values"><strong id="speed">000</strong><span>KM/H <b id="gear">N</b></span></div>
+      </div>
+      <div class="nitro-label"><strong>⚡ NITRO</strong><span id="nitro-value">60%</span></div>
+      <div class="nitro-bar" role="meter" aria-label="Nitro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div id="nitro-fill"></div></div>
+    </div>
+    <div id="race-message" hidden></div>
+    <div id="countdown" role="status" hidden></div>
+    <div id="race-hint" hidden><span>Acelere</span> <kbd>W</kbd><i></i><span>Drift</span> <kbd>ESPAÇO</kbd><i></i><span>Nitro</span> <kbd>SHIFT</kbd></div>
+    <div class="touch-controls" aria-label="Controles de toque">
+      <div><button data-drive="left" aria-label="Virar à esquerda">◀</button><button data-drive="right" aria-label="Virar à direita">▶</button></div>
+      <div><button data-drive="drift" aria-label="Freio de mão">⤾</button><button data-drive="boost" aria-label="Nitro">⚡</button><button data-drive="brake" aria-label="Frear ou dar ré">▼</button><button data-drive="throttle" aria-label="Acelerar">▲</button></div>
+    </div>
+  </section>
+  <div id="speed-effects" aria-hidden="true"></div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <button class="close-button" data-action="close" aria-label="Fechar">×</button>
+      <div class="eyebrow"><i></i><span id="dialog-kicker"></span></div>
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+
+  <template id="controls-template">
+    <dl class="controls-list">
+      <div><dt>Acelerar</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div>
+      <div><dt>Frear / marcha a ré</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div>
+      <div><dt>Esterçar</dt><dd><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dd></div>
+      <div><dt>Freio de mão / drift</dt><dd><kbd>ESPAÇO</kbd></dd></div>
+      <div><dt>Nitro</dt><dd><kbd>SHIFT</kbd></dd></div>
+      <div><dt>Trocar câmera</dt><dd><kbd>C</kbd></dd></div>
+      <div><dt>Reposicionar na pista</dt><dd><kbd>R</kbd></dd></div>
+      <div><dt>Pausar</dt><dd><kbd>ESC</kbd><kbd>P</kbd></dd></div>
+    </dl>
+    <p class="dialog-note">Carregue nitro derrapando e ao completar voltas. Fique no asfalto para manter a velocidade.</p>
+    <p class="dialog-note">Controle padrão · Analógico esquerdo para dirigir, RT/LT para acelerar e frear, X para drift, A para nitro, RB para câmera, Y para reposicionar e Start para pausar.</p>
+  </template>
+  <template id="settings-template">
+    <form class="settings-list">
+      <label>Volume geral <output id="master-output"></output><input name="master" type="range" min="0" max="100"></label>
+      <label>Volume da trilha <output id="music-output"></output><input name="music" type="range" min="0" max="100"></label>
+      <label class="select-label">Qualidade gráfica<select name="quality"><option value="economica">Econômica</option><option value="equilibrada">Equilibrada</option><option value="alta">Alta</option></select></label>
+      <label class="select-label">Dificuldade<select name="difficulty"><option value="turista">Turista</option><option value="esporte">Esporte</option><option value="lenda">Lenda</option></select></label>
+      <label class="select-label">Câmera<select name="camera"><option value="0">Perseguição</option><option value="1">Baixa</option><option value="2">Capô</option></select></label>
+      <label class="select-label">Reduzir efeitos de movimento<input name="reduced" type="checkbox"></label>
+      <p class="dialog-note">A dificuldade vale a partir da próxima largada.</p>
+    </form>
+  </template>
+  <template id="pause-template">
+    <div class="dialog-actions">
+      <button class="button primary" data-action="resume"><i class="triangle" aria-hidden="true"></i> Continuar</button>
+      <button class="button outline" data-action="restart">Reiniciar corrida</button>
+      <button class="button outline" data-action="settings">Opções</button>
+      <button class="button outline" data-action="controls">Controles</button>
+      <button class="button plain" data-action="home">Voltar ao menu</button>
+    </div>
+  </template>
+  <template id="results-template">
+    <div class="result-hero"><div><span id="result-label" class="micro"></span><strong id="result-position"></strong></div><div><span class="micro">TEMPO TOTAL</span><strong id="result-time"></strong></div></div>
+    <p id="result-record" class="result-record" hidden></p>
+    <ol id="results-list"></ol>
+    <div class="dialog-actions result-actions"><button class="button primary" data-action="restart">Correr de novo <span class="diagonal-arrow" aria-hidden="true"></span></button><button class="button outline" data-action="home">Menu principal</button></div>
+  </template>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
