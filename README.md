@@ -4,7 +4,7 @@
 
 Vértice Atlântico é um arcade de corrida 3D na Costa Brava, um circuito fictício de 1,53 km que acompanha falésias, passa pelo Farol do Cobre e desce da Serra Negra até a enseada. Escolha entre três carros com acertos diferentes, use o freio de mão nas curvas e guarde nitro para a saída.
 
-[**Jogar no GitHub Pages**](https://itallovero.github.io/codex-vero/) · [Código-fonte](https://github.com/itallovero/codex-vero)
+[**Jogar no GitHub Pages**](https://itallovero.github.io/Vertice-Atlantico/) · [Código-fonte](https://github.com/itallovero/Vertice-Atlantico)
 
 ![Menu de Vértice Atlântico](docs/menu.webp)
 
